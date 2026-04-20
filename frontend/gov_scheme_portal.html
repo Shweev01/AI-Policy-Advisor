@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Government Scheme Intelligence Portal</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@400;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --saffron: #FF9933; --gov-blue: #0b3d91; --india-green: #138808;
+    --white: #ffffff; --bg: #f0f2f5; --card-bg: #ffffff;
+    --text: #1a1a2e; --muted: #5a6474; --border: #d0d8e8;
+  }
+  body { font-family: 'Noto Sans', sans-serif; background: var(--bg); color: var(--text); }
+  .portal-wrap { min-height: 100vh; background: var(--bg); }
+  .tricolor-bar { height: 5px; background: linear-gradient(90deg, #FF9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%); }
+  .gov-header { background: var(--gov-blue); color: white; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
+  .emblem { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+  .emblem svg { width: 44px; height: 44px; }
+  .header-text .main-title { font-size: 15px; font-weight: 700; letter-spacing: 0.3px; color: #fff; font-family: 'Noto Serif', serif; }
+  .header-text .sub-title { font-size: 11px; color: #b8c8e8; letter-spacing: 0.5px; margin-top: 1px; }
+  .header-right { font-size: 11px; color: #93b0d8; text-align: right; margin-left: auto; }
+  .nav-bar { background: #0d2d78; display: flex; border-bottom: 2px solid #FF9933; }
+  .nav-btn { background: none; border: none; color: #c8d8f0; padding: 10px 18px; font-size: 13px; font-family: 'Noto Sans', sans-serif; cursor: pointer; display: flex; align-items: center; gap: 6px; border-right: 1px solid rgba(255,255,255,0.08); transition: background 0.15s, color 0.15s; font-weight: 500; position: relative; }
+  .nav-btn:hover { background: rgba(255,153,51,0.15); color: #FF9933; }
+  .nav-btn.active { background: rgba(255,153,51,0.2); color: #FF9933; }
+  .nav-btn.active::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: #FF9933; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .hero-strip { background: linear-gradient(135deg, #0b3d91 0%, #1a5abf 50%, #0f4fa8 100%); padding: 28px 24px 24px; color: white; position: relative; overflow: hidden; }
+  .hero-strip::before { content: ''; position: absolute; top: -30px; right: -30px; width: 150px; height: 150px; border-radius: 50%; border: 20px solid rgba(255,153,51,0.12); }
+  .hero-strip::after { content: ''; position: absolute; bottom: -20px; right: 60px; width: 80px; height: 80px; border-radius: 50%; border: 12px solid rgba(19,136,8,0.15); }
+  .hero-title { font-size: 20px; font-weight: 700; font-family: 'Noto Serif', serif; margin-bottom: 6px; }
+  .hero-sub { font-size: 13px; color: #a8c0e8; margin-bottom: 18px; }
+  .hero-search { display: flex; gap: 8px; max-width: 500px; }
+  .hero-search input { flex: 1; padding: 10px 14px; border-radius: 4px; border: 1.5px solid rgba(255,153,51,0.4); background: rgba(255,255,255,0.1); color: white; font-size: 13px; font-family: 'Noto Sans', sans-serif; }
+  .hero-search input::placeholder { color: rgba(255,255,255,0.5); }
+  .hero-search input:focus { outline: none; border-color: #FF9933; background: rgba(255,255,255,0.15); }
+  .hero-search button { padding: 10px 18px; background: #FF9933; border: none; color: white; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: 600; font-family: 'Noto Sans', sans-serif; }
+  .hero-search button:hover { background: #e8882a; }
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 16px 20px; }
+  .stat-card { background: white; border-radius: 6px; padding: 14px 16px; border-left: 3px solid var(--gov-blue); box-shadow: 0 1px 4px rgba(0,0,0,0.07); }
+  .stat-card.orange { border-left-color: #FF9933; }
+  .stat-card.green { border-left-color: #138808; }
+  .stat-card.red { border-left-color: #c0392b; }
+  .stat-num { font-size: 22px; font-weight: 700; color: var(--gov-blue); }
+  .stat-card.orange .stat-num { color: #d4740a; }
+  .stat-card.green .stat-num { color: #138808; }
+  .stat-card.red .stat-num { color: #c0392b; }
+  .stat-label { font-size: 11px; color: var(--muted); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--gov-blue); padding: 16px 20px 8px; border-bottom: 1px solid var(--border); margin: 0 0 4px; display: flex; align-items: center; gap: 8px; font-family: 'Noto Serif', serif; }
+  .section-title::before { content: ''; display: block; width: 3px; height: 16px; background: #FF9933; border-radius: 2px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 12px 20px 20px; }
+  .cat-card { background: white; border-radius: 8px; padding: 16px 12px; text-align: center; cursor: pointer; border: 1px solid var(--border); transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
+  .cat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(11,61,145,0.1); border-color: #FF9933; }
+  .cat-icon { font-size: 22px; margin-bottom: 6px; }
+  .cat-name { font-size: 11px; font-weight: 600; color: var(--gov-blue); }
+  .cat-count { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .popular-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 12px 20px 20px; }
+  .pop-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s; }
+  .pop-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,0.08); border-color: var(--gov-blue); }
+  .pop-badge { display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; font-weight: 600; }
+  .badge-health { background: #e8f5e9; color: #2e7d32; }
+  .badge-agri { background: #fff3e0; color: #e65100; }
+  .badge-women { background: #fce4ec; color: #880e4f; }
+  .badge-finance { background: #e3f2fd; color: #1565c0; }
+  .badge-edu { background: #f3e5f5; color: #6a1b9a; }
+  .badge-housing { background: #e0f2f1; color: #004d40; }
+  .badge-pension { background: #e8eaf6; color: #283593; }
+  .badge-energy { background: #fff8e1; color: #f57f17; }
+  .pop-title { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+  .pop-desc { font-size: 11px; color: var(--muted); line-height: 1.5; }
+  .schemes-toolbar { background: white; padding: 12px 20px; display: flex; gap: 10px; align-items: center; border-bottom: 1px solid var(--border); }
+  .schemes-toolbar input { flex: 1; padding: 8px 12px; border: 1.5px solid var(--border); border-radius: 4px; font-size: 13px; font-family: 'Noto Sans', sans-serif; }
+  .schemes-toolbar input:focus { outline: none; border-color: var(--gov-blue); }
+  .filter-select { padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 4px; font-size: 12px; color: var(--text); background: white; font-family: 'Noto Sans', sans-serif; cursor: pointer; }
+  .filter-select:focus { outline: none; border-color: var(--gov-blue); }
+  .schemes-list { padding: 12px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .scheme-row { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; cursor: pointer; transition: box-shadow 0.12s, border-color 0.12s; }
+  .scheme-row:hover { box-shadow: 0 2px 8px rgba(11,61,145,0.08); border-color: #FF9933; }
+  .scheme-row-icon { width: 36px; height: 36px; border-radius: 6px; background: #e8edf8; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .scheme-row-body { flex: 1; min-width: 0; }
+  .scheme-row-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .scheme-row-meta { font-size: 11px; color: var(--muted); }
+  .scheme-row-arrow { color: var(--muted); font-size: 16px; }
+  .no-results { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+  .detail-view { padding: 0 20px 20px; display: none; }
+  .detail-view.show { display: block; }
+  .schemes-list-view.hidden { display: none; }
+  .detail-header { background: linear-gradient(135deg, #0b3d91, #1a5abf); color: white; padding: 20px; border-radius: 8px; margin: 12px 0 14px; }
+  .detail-header h2 { font-size: 17px; font-weight: 700; font-family: 'Noto Serif', serif; margin-bottom: 6px; }
+  .detail-header .category-badge { display: inline-block; background: rgba(255,153,51,0.25); color: #FFD080; font-size: 11px; padding: 3px 10px; border-radius: 10px; border: 1px solid rgba(255,153,51,0.4); }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .detail-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .detail-card-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .detail-card-content { font-size: 13px; color: var(--text); line-height: 1.6; }
+  .detail-full { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+  .back-btn { background: none; border: 1.5px solid var(--gov-blue); color: var(--gov-blue); padding: 7px 14px; border-radius: 4px; font-size: 12px; cursor: pointer; font-family: 'Noto Sans', sans-serif; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+  .back-btn:hover { background: var(--gov-blue); color: white; }
+  .visit-btn { background: #138808; border: none; color: white; padding: 10px 20px; border-radius: 4px; font-size: 13px; cursor: pointer; font-family: 'Noto Sans', sans-serif; font-weight: 600; width: 100%; margin-top: 8px; }
+  .visit-btn:hover { background: #0f6906; }
+  .ai-header { background: linear-gradient(135deg, #0b3d91, #1a5abf); padding: 18px 20px 14px; color: white; }
+  .ai-header h2 { font-size: 16px; font-weight: 700; font-family: 'Noto Serif', serif; margin-bottom: 3px; }
+  .ai-header p { font-size: 12px; color: #a8c0e8; }
+  .quick-prompts { display: flex; gap: 8px; padding: 10px 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border); background: white; }
+  .quick-chip { background: #e8edf8; color: var(--gov-blue); font-size: 11px; padding: 5px 12px; border-radius: 14px; cursor: pointer; border: 1px solid #c8d5f0; font-family: 'Noto Sans', sans-serif; transition: background 0.12s; }
+  .quick-chip:hover { background: var(--gov-blue); color: white; }
+  .chat-window { height: 380px; overflow-y: auto; padding: 14px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+  .msg-avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; }
+  .msg.user .msg-avatar { background: #FF9933; color: white; }
+  .msg.bot .msg-avatar { background: var(--gov-blue); color: white; }
+  .msg-bubble { max-width: 75%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.6; }
+  .msg.user .msg-bubble { background: #FF9933; color: white; border-bottom-right-radius: 3px; }
+  .msg.bot .msg-bubble { background: white; border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 3px; }
+  .typing { display: flex; gap: 4px; padding: 4px 2px; }
+  .typing span { width: 7px; height: 7px; background: var(--gov-blue); border-radius: 50%; animation: typingAnim 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingAnim { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-5px); opacity: 1; } }
+  .chat-input-bar { display: flex; gap: 8px; padding: 10px 20px 14px; background: white; border-top: 1px solid var(--border); }
+  .chat-input-bar input { flex: 1; padding: 9px 14px; border: 1.5px solid var(--border); border-radius: 20px; font-size: 13px; font-family: 'Noto Sans', sans-serif; }
+  .chat-input-bar input:focus { outline: none; border-color: var(--gov-blue); }
+  .send-btn { background: var(--gov-blue); border: none; color: white; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+  .send-btn:hover { background: #0d2d78; }
+  .footer-strip { background: var(--gov-blue); color: #93b0d8; text-align: center; font-size: 10px; padding: 8px; border-top: 2px solid #FF9933; }
+  .scroll-hint { font-size: 10px; color: var(--muted); text-align: center; padding: 4px; }
+</style>
+</head>
+<body>
+<div class="portal-wrap">
+  <div class="tricolor-bar"></div>
+  <div class="gov-header">
+    <div class="emblem">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="22" cy="22" r="20" fill="#1a4fa8" stroke="#FF9933" stroke-width="1.5"/>
+        <circle cx="22" cy="22" r="10" fill="none" stroke="#FF9933" stroke-width="1.2"/>
+        <circle cx="22" cy="22" r="2" fill="#FF9933"/>
+        <line x1="22" y1="12" x2="22" y2="14" stroke="#FF9933" stroke-width="1.2"/>
+        <line x1="22" y1="30" x2="22" y2="32" stroke="#FF9933" stroke-width="1.2"/>
+        <line x1="12" y1="22" x2="14" y2="22" stroke="#FF9933" stroke-width="1.2"/>
+        <line x1="30" y1="22" x2="32" y2="22" stroke="#FF9933" stroke-width="1.2"/>
+        <line x1="14.9" y1="14.9" x2="16.3" y2="16.3" stroke="#FF9933" stroke-width="1"/>
+        <line x1="27.7" y1="27.7" x2="29.1" y2="29.1" stroke="#FF9933" stroke-width="1"/>
+        <line x1="29.1" y1="14.9" x2="27.7" y2="16.3" stroke="#FF9933" stroke-width="1"/>
+        <line x1="16.3" y1="27.7" x2="14.9" y2="29.1" stroke="#FF9933" stroke-width="1"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <div class="main-title">Government of India — Scheme Intelligence Portal</div>
+      <div class="sub-title">Ministry of Electronics & Information Technology | Digital India Initiative</div>
+    </div>
+    <div class="header-right">भारत सरकार<br>Satyameva Jayate</div>
+  </div>
+
+  <nav class="nav-bar">
+    <button class="nav-btn active" data-page="home" onclick="showPage('home', this)">🏠 Home</button>
+    <button class="nav-btn" data-page="schemes" onclick="showPage('schemes', this)">📋 Schemes</button>
+    <button class="nav-btn" data-page="ai" onclick="showPage('ai', this)">🤖 AI Advisor</button>
+  </nav>
+
+  <!-- HOME -->
+  <div id="page-home" class="page active">
+    <div class="hero-strip">
+      <div class="hero-title">🇮🇳 Find Government Schemes for You</div>
+      <div class="hero-sub">Access 45+ Central Government schemes — housing, health, agriculture, education & more</div>
+      <div class="hero-search">
+        <input type="text" id="heroSearch" placeholder="Search schemes, ministries, benefits..." oninput="heroSearchSchemes(this.value)"/>
+        <button onclick="heroSearchSchemes(document.getElementById('heroSearch').value); showPage('schemes', document.querySelector('[data-page=schemes]'))">Search</button>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">45</div><div class="stat-label">Total Schemes</div></div>
+      <div class="stat-card orange"><div class="stat-num">9</div><div class="stat-label">Categories</div></div>
+      <div class="stat-card green"><div class="stat-num">140Cr+</div><div class="stat-label">Beneficiaries</div></div>
+      <div class="stat-card red"><div class="stat-num">₹3.5L Cr</div><div class="stat-label">Annual Outlay</div></div>
+    </div>
+    <div class="section-title">Browse by Category</div>
+    <div class="cat-grid">
+      <div class="cat-card" onclick="filterCategory('Health'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">🏥</div><div class="cat-name">Health</div><div class="cat-count">5 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Agriculture'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">🌾</div><div class="cat-name">Agriculture</div><div class="cat-count">3 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Women Empowerment'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">👩</div><div class="cat-name">Women</div><div class="cat-count">4 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Housing'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">🏠</div><div class="cat-name">Housing</div><div class="cat-count">2 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Financial Inclusion'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">🏦</div><div class="cat-name">Finance</div><div class="cat-count">3 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Education'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">📚</div><div class="cat-name">Education</div><div class="cat-count">4 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Pension'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">🧓</div><div class="cat-name">Pension</div><div class="cat-count">3 schemes</div></div>
+      <div class="cat-card" onclick="filterCategory('Entrepreneurship'); showPage('schemes', document.querySelector('[data-page=schemes]'))"><div class="cat-icon">💼</div><div class="cat-name">Business</div><div class="cat-count">3 schemes</div></div>
+    </div>
+    <div class="section-title">Popular Schemes</div>
+    <div class="popular-grid" id="popularGrid"></div>
+  </div>
+
+  <!-- SCHEMES -->
+  <div id="page-schemes" class="page">
+    <div class="schemes-list-view" id="schemesListView">
+      <div class="schemes-toolbar">
+        <input type="text" id="schemeSearch" placeholder="🔍 Search by name, category, or target group..." oninput="filterSchemes()" />
+        <select class="filter-select" id="catFilter" onchange="filterSchemes()"><option value="">All Categories</option></select>
+        <select class="filter-select" id="targetFilter" onchange="filterSchemes()"><option value="">All Target Groups</option></select>
+      </div>
+      <div class="scroll-hint" id="schemeCount"></div>
+      <div class="schemes-list" id="schemesList"></div>
+    </div>
+    <div class="detail-view" id="schemeDetail">
+      <button class="back-btn" onclick="closeDetail()">← Back to Schemes</button>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- AI ADVISOR -->
+  <div id="page-ai" class="page">
+    <div class="ai-header">
+      <h2>🤖 AI Scheme Advisor</h2>
+      <p>Describe your profile and get personalised government scheme recommendations</p>
+    </div>
+    <div class="quick-prompts">
+      <div class="quick-chip" onclick="sendQuick('I am a farmer aged 45 from rural area')">👨‍🌾 Farmer</div>
+      <div class="quick-chip" onclick="sendQuick('I am a pregnant woman from low income family')">🤰 Pregnant Woman</div>
+      <div class="quick-chip" onclick="sendQuick('I am a student looking for education schemes')">🎓 Student</div>
+      <div class="quick-chip" onclick="sendQuick('I am a senior citizen aged 65 looking for pension')">🧓 Senior Citizen</div>
+      <div class="quick-chip" onclick="sendQuick('I want to start a small business or startup')">💼 Entrepreneur</div>
+      <div class="quick-chip" onclick="sendQuick('I belong to BPL category and need housing support')">🏠 BPL Housing</div>
+    </div>
+    <div class="chat-window" id="chatWindow">
+      <div class="msg bot">
+        <div class="msg-avatar">AI</div>
+        <div class="msg-bubble">Namaste! 🙏 I'm your AI Scheme Advisor. Tell me about your profile — age, occupation, income level, location (urban/rural), gender — and I'll recommend the most relevant government schemes for you.</div>
+      </div>
+    </div>
+    <div class="chat-input-bar">
+      <input type="text" id="chatInput" placeholder="Describe your profile (age, occupation, location...)" onkeydown="if(event.key==='Enter') sendChat()" />
+      <button class="send-btn" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+
+  <div class="footer-strip">© Government of India | Digital India | MyGov | data.gov.in | NIC</div>
+</div>
+
+<script>
+const SCHEMES = [
+  {name:"Pradhan Mantri Jan Dhan Yojana",category:"Financial Inclusion",target:"All Citizens",minAge:0,maxAge:150,gender:"All",desc:"Banking access for unbanked households with zero-balance accounts and financial services.",url:"https://pmjdy.gov.in"},
+  {name:"Pradhan Mantri Awas Yojana (Urban)",category:"Housing",target:"Urban Poor",minAge:18,maxAge:70,gender:"All",desc:"Affordable housing for urban poor with interest subsidy on home loans.",url:"https://pmaymis.gov.in"},
+  {name:"Pradhan Mantri Awas Yojana (Gramin)",category:"Housing",target:"Rural Poor",minAge:18,maxAge:70,gender:"All",desc:"Financial assistance for rural housing for homeless and kutcha house families.",url:"https://pmayg.nic.in"},
+  {name:"Ayushman Bharat PM-JAY",category:"Health",target:"Low Income Families",minAge:0,maxAge:120,gender:"All",desc:"Health insurance cover up to ₹5 lakh per family for secondary and tertiary care hospitalization.",url:"https://pmjay.gov.in"},
+  {name:"PM Kisan Samman Nidhi",category:"Agriculture",target:"Farmers",minAge:18,maxAge:80,gender:"All",desc:"₹6,000 per year direct income support to small and marginal farmers in three installments.",url:"https://pmkisan.gov.in"},
+  {name:"Soil Health Card Scheme",category:"Agriculture",target:"Farmers",minAge:18,maxAge:80,gender:"All",desc:"Soil testing and health cards to farmers with crop-wise nutrient recommendations.",url:"https://soilhealth.dac.gov.in"},
+  {name:"Pradhan Mantri Fasal Bima Yojana",category:"Agriculture Insurance",target:"Farmers",minAge:18,maxAge:80,gender:"All",desc:"Crop insurance scheme providing financial support to farmers suffering crop loss from calamities.",url:"https://pmfby.gov.in"},
+  {name:"National Pension System",category:"Pension",target:"All Citizens",minAge:18,maxAge:70,gender:"All",desc:"Voluntary, long-term retirement savings scheme with tax benefits for all Indian citizens.",url:"https://npscra.nsdl.co.in"},
+  {name:"Atal Pension Yojana",category:"Pension",target:"Unorganized Workers",minAge:18,maxAge:40,gender:"All",desc:"Guaranteed pension scheme for workers in unorganized sector with government co-contribution.",url:"https://npscra.nsdl.co.in"},
+  {name:"PM Shram Yogi Maandhan",category:"Pension",target:"Unorganized Workers",minAge:18,maxAge:40,gender:"All",desc:"Monthly pension of ₹3,000 after 60 years for unorganized sector workers with ₹15,000 income or below.",url:"https://maandhan.in"},
+  {name:"Pradhan Mantri Mudra Yojana",category:"Entrepreneurship",target:"Small Business Owners",minAge:18,maxAge:65,gender:"All",desc:"Loans up to ₹10 lakh for non-corporate, non-farm small/micro enterprises in three tiers.",url:"https://mudra.org.in"},
+  {name:"Startup India Initiative",category:"Entrepreneurship",target:"Startups",minAge:21,maxAge:50,gender:"All",desc:"Tax benefits, funding support and simplified compliance for recognized startups in India.",url:"https://startupindia.gov.in"},
+  {name:"Stand-Up India Scheme",category:"Entrepreneurship",target:"SC/ST/Women",minAge:18,maxAge:65,gender:"Female",desc:"Bank loans between ₹10 lakh and ₹1 crore to SC/ST and women entrepreneurs for greenfield enterprise.",url:"https://www.standupmitra.in"},
+  {name:"Beti Bachao Beti Padhao",category:"Women Empowerment",target:"Girl Child",minAge:0,maxAge:18,gender:"Female",desc:"Scheme to address declining child sex ratio and promote welfare and education of girl child.",url:"https://wcd.nic.in/bbbp-schemes"},
+  {name:"Sukanya Samriddhi Yojana",category:"Savings",target:"Girl Child",minAge:0,maxAge:10,gender:"Female",desc:"High interest savings scheme for girl child to secure her education and marriage expenses.",url:"https://www.india.gov.in/sukanya-samriddhi-yojna"},
+  {name:"Mahila Shakti Kendra",category:"Women Empowerment",target:"Women",minAge:18,maxAge:60,gender:"Female",desc:"Empowerment of rural women through community participation and skill development centers.",url:"https://wcd.nic.in"},
+  {name:"PM Matru Vandana Yojana",category:"Maternal Health",target:"Pregnant Women",minAge:19,maxAge:45,gender:"Female",desc:"Cash incentive of ₹5,000 for pregnant and lactating mothers for first live birth.",url:"https://pmmvy.nic.in"},
+  {name:"Ujjwala Yojana",category:"Energy",target:"BPL Women",minAge:18,maxAge:60,gender:"Female",desc:"Free LPG connections to women from Below Poverty Line households for clean cooking fuel.",url:"https://pmuy.gov.in"},
+  {name:"National Education Policy Schemes",category:"Education",target:"Students",minAge:5,maxAge:30,gender:"All",desc:"Implementation of NEP 2020 focusing on holistic, flexible, multidisciplinary education.",url:"https://education.gov.in"},
+  {name:"PM Scholarship Scheme",category:"Education",target:"Students",minAge:18,maxAge:25,gender:"All",desc:"Scholarships for higher technical and professional education for wards of ex-servicemen.",url:"https://ksb.gov.in/pmss.htm"},
+  {name:"National Means Cum Merit Scholarship",category:"Education",target:"Economically Weaker Students",minAge:13,maxAge:18,gender:"All",desc:"Scholarship to meritorious students of economically weaker sections from class 9 to 12.",url:"https://scholarships.gov.in"},
+  {name:"Mid Day Meal Scheme",category:"Education",target:"School Children",minAge:5,maxAge:14,gender:"All",desc:"Free lunch to school children in government schools to improve nutrition and enrollment.",url:"https://mdm.nic.in"},
+  {name:"Skill India Mission",category:"Skill Development",target:"Youth",minAge:15,maxAge:35,gender:"All",desc:"Training and certification of youth in various vocational skills to enhance employability.",url:"https://skillindia.gov.in"},
+  {name:"PM KAUSHAL VIKAS YOJANA",category:"Skill Development",target:"Youth",minAge:15,maxAge:35,gender:"All",desc:"Short-term training and RPL certification with monetary rewards for skill development.",url:"https://pmkvyofficial.org"},
+  {name:"National Rural Employment Guarantee",category:"Employment",target:"Rural Households",minAge:18,maxAge:80,gender:"All",desc:"100 days of guaranteed wage employment to rural households whose adult members volunteer.",url:"https://nrega.nic.in"},
+  {name:"PM Rozgar Protsahan Yojana",category:"Employment",target:"Employers and New Employees",minAge:18,maxAge:35,gender:"All",desc:"Government pays employer EPF contribution for new employees to promote formal employment.",url:"https://pmrpy.gov.in"},
+  {name:"Aadhaar Enabled Payment System",category:"Financial Inclusion",target:"All Citizens",minAge:18,maxAge:100,gender:"All",desc:"Interoperable financial inclusion platform using Aadhaar authentication for direct benefit transfers.",url:"https://uidai.gov.in"},
+  {name:"PM Street Vendor's AtmaNirbhar Nidhi",category:"Financial Inclusion",target:"Street Vendors",minAge:18,maxAge:65,gender:"All",desc:"Working capital loans up to ₹10,000 for street vendors impacted by COVID-19 pandemic.",url:"https://pmsvanidhi.mohua.gov.in"},
+  {name:"Jal Jeevan Mission",category:"Water & Sanitation",target:"Rural Households",minAge:0,maxAge:100,gender:"All",desc:"Tap water connection to every rural household with functional household tap connections.",url:"https://jaljeevanmission.gov.in"},
+  {name:"Swachh Bharat Mission",category:"Water & Sanitation",target:"All Citizens",minAge:0,maxAge:100,gender:"All",desc:"Building individual household toilets and community sanitation facilities across India.",url:"https://swachhbharat.mygov.in"},
+  {name:"Pradhan Mantri Gram Sadak Yojana",category:"Infrastructure",target:"Rural Communities",minAge:0,maxAge:100,gender:"All",desc:"All-weather road connectivity to unconnected habitations in rural areas.",url:"https://pmgsy.nic.in"},
+  {name:"Digital India Programme",category:"Digital Services",target:"All Citizens",minAge:0,maxAge:100,gender:"All",desc:"Transforming India into a digitally empowered society and knowledge economy.",url:"https://digitalindia.gov.in"},
+  {name:"BharatNet",category:"Digital Services",target:"Rural Citizens",minAge:0,maxAge:100,gender:"All",desc:"High-speed broadband connectivity to all gram panchayats across India.",url:"https://bbnl.nic.in"},
+  {name:"PM WANI",category:"Digital Services",target:"All Citizens",minAge:18,maxAge:100,gender:"All",desc:"Proliferation of broadband through public Wi-Fi hotspots by encouraging local entrepreneurs.",url:"https://dot.gov.in"},
+  {name:"Ayushman Bharat Digital Mission",category:"Health",target:"All Citizens",minAge:0,maxAge:120,gender:"All",desc:"Unique health ID for every citizen to maintain digital health records.",url:"https://abdm.gov.in"},
+  {name:"National Health Mission",category:"Health",target:"Rural & Urban Poor",minAge:0,maxAge:120,gender:"All",desc:"Strengthen healthcare delivery and disease control across rural and urban areas.",url:"https://nhm.gov.in"},
+  {name:"Jan Aushadhi Scheme",category:"Health",target:"All Citizens",minAge:0,maxAge:120,gender:"All",desc:"Affordable quality generic medicines through dedicated Jan Aushadhi Kendras.",url:"https://janaushadhi.gov.in"},
+  {name:"PM Suraksha Bima Yojana",category:"Insurance",target:"Bank Account Holders",minAge:18,maxAge:70,gender:"All",desc:"Accidental death and disability insurance cover of ₹2 lakh at ₹12/year premium.",url:"https://financialservices.gov.in"},
+  {name:"PM Jeevan Jyoti Bima Yojana",category:"Insurance",target:"Bank Account Holders",minAge:18,maxAge:50,gender:"All",desc:"Life insurance of ₹2 lakh at ₹330/year for death due to any reason.",url:"https://financialservices.gov.in"},
+  {name:"Kisan Credit Card",category:"Agriculture",target:"Farmers",minAge:18,maxAge:75,gender:"All",desc:"Short-term credit requirements of farmers for crops, post-harvest and allied activities.",url:"https://agricoop.nic.in"},
+  {name:"e-NAM",category:"Agriculture",target:"Farmers and Traders",minAge:18,maxAge:80,gender:"All",desc:"Online trading platform for agricultural commodities for better price discovery.",url:"https://enam.gov.in"},
+  {name:"National Livelihood Mission",category:"Poverty Alleviation",target:"Rural Poor",minAge:18,maxAge:60,gender:"All",desc:"Self-employment and skilled wage employment to rural poor through SHGs and livelihood collectives.",url:"https://aajeevika.gov.in"},
+  {name:"PMEGP",category:"Entrepreneurship",target:"Unemployed Youth",minAge:18,maxAge:35,gender:"All",desc:"Credit-linked subsidy programme for generation of employment through micro enterprises.",url:"https://kviconline.gov.in/pmegp"},
+  {name:"Deen Dayal Upadhyaya Grameen Kaushalya Yojana",category:"Skill Development",target:"Rural Youth",minAge:15,maxAge:35,gender:"All",desc:"Placement-linked skill training for rural youth including those in difficult circumstances.",url:"https://ddugky.gov.in"},
+  {name:"PM SVANidhi",category:"Financial Inclusion",target:"Street Vendors",minAge:18,maxAge:65,gender:"All",desc:"Micro credit for street vendors for working capital with digital payment incentives.",url:"https://pmsvanidhi.mohua.gov.in"}
+];
+
+const CATEGORY_ICONS = {"Health":"🏥","Agriculture":"🌾","Women Empowerment":"👩","Housing":"🏠","Financial Inclusion":"🏦","Education":"📚","Pension":"🧓","Entrepreneurship":"💼","Agriculture Insurance":"🛡️","Savings":"💰","Maternal Health":"🤰","Energy":"🔥","Skill Development":"🎯","Employment":"💼","Water & Sanitation":"💧","Infrastructure":"🛣️","Digital Services":"📱","Insurance":"🛡️","Poverty Alleviation":"🤝","default":"📋"};
+const CATEGORY_BADGE = {"Health":"badge-health","Agriculture":"badge-agri","Women Empowerment":"badge-women","Financial Inclusion":"badge-finance","Education":"badge-edu","Housing":"badge-housing","Pension":"badge-pension","Energy":"badge-energy","default":"badge-finance"};
+
+let currentFilter = '';
+let currentHeroSearch = '';
+let conversationHistory = [];
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else document.querySelector('[data-page=' + id + ']').classList.add('active');
+}
+
+function heroSearchSchemes(val) { currentHeroSearch = val; }
+
+function filterCategory(cat) {
+  currentFilter = cat;
+  document.getElementById('catFilter').value = cat;
+}
+
+function filterSchemes() {
+  const search = (document.getElementById('schemeSearch').value || currentHeroSearch || '').toLowerCase();
+  const cat = document.getElementById('catFilter').value;
+  const target = document.getElementById('targetFilter').value;
+  const filtered = SCHEMES.filter(s =>
+    (s.name.toLowerCase().includes(search) || s.category.toLowerCase().includes(search) || s.target.toLowerCase().includes(search) || s.desc.toLowerCase().includes(search)) &&
+    (!cat || s.category === cat) && (!target || s.target === target)
+  );
+  renderSchemes(filtered);
+  document.getElementById('schemeCount').textContent = filtered.length + ' scheme(s) found';
+}
+
+function renderSchemes(list) {
+  const el = document.getElementById('schemesList');
+  if (!list.length) { el.innerHTML = '<div class="no-results">No schemes found. Try a different search.</div>'; return; }
+  el.innerHTML = list.map(s => {
+    const icon = CATEGORY_ICONS[s.category] || CATEGORY_ICONS.default;
+    return `<div class="scheme-row" onclick="openDetail(${SCHEMES.indexOf(s)})">
+      <div class="scheme-row-icon">${icon}</div>
+      <div class="scheme-row-body">
+        <div class="scheme-row-name">${s.name}</div>
+        <div class="scheme-row-meta">${s.category} · ${s.target} · Age: ${s.minAge}–${s.maxAge}</div>
+      </div>
+      <div class="scheme-row-arrow">›</div>
+    </div>`;
+  }).join('');
+}
+
+function openDetail(idx) {
+  const s = SCHEMES[idx];
+  document.getElementById('schemesListView').classList.add('hidden');
+  const det = document.getElementById('schemeDetail');
+  det.classList.add('show');
+  const icon = CATEGORY_ICONS[s.category] || CATEGORY_ICONS.default;
+  document.getElementById('detailContent').innerHTML = `
+    <div class="detail-header">
+      <div style="font-size:28px;margin-bottom:8px;">${icon}</div>
+      <h2>${s.name}</h2>
+      <div class="category-badge">${s.category}</div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-card"><div class="detail-card-title">Target Group</div><div class="detail-card-content">👥 ${s.target}</div></div>
+      <div class="detail-card"><div class="detail-card-title">Age Eligibility</div><div class="detail-card-content">📅 ${s.minAge} – ${s.maxAge} years</div></div>
+      <div class="detail-card"><div class="detail-card-title">Gender</div><div class="detail-card-content">${s.gender==='Female'?'♀️ Women only':'⚧ All genders'}</div></div>
+      <div class="detail-card"><div class="detail-card-title">Category</div><div class="detail-card-content">🏷️ ${s.category}</div></div>
+    </div>
+    <div class="detail-full"><div class="detail-card-title">Description</div><div class="detail-card-content" style="margin-top:6px;">${s.desc}</div></div>
+    <button class="visit-btn" onclick="window.open('${s.url}','_blank')">🔗 Visit Official Website — ${s.url}</button>
+    <button onclick="askAboutScheme('${s.name.replace(/'/g,"\\'")}'); showPage('ai', document.querySelector('[data-page=ai]'))" style="margin-top:8px;background:none;border:1.5px solid #0b3d91;color:#0b3d91;padding:9px 20px;border-radius:4px;font-size:13px;cursor:pointer;width:100%;font-family:'Noto Sans',sans-serif;font-weight:600;">🤖 Ask AI about this scheme</button>
+  `;
+}
+
+function closeDetail() {
+  document.getElementById('schemeDetail').classList.remove('show');
+  document.getElementById('schemesListView').classList.remove('hidden');
+  currentHeroSearch = '';
+}
+
+function askAboutScheme(name) { document.getElementById('chatInput').value = 'Tell me more about ' + name; }
+
+function sendQuick(text) { document.getElementById('chatInput').value = text; sendChat(); }
+
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+
+  addMessage('user', text);
+  conversationHistory.push({ role: 'user', content: text });
+
+  const typingId = addTyping();
+
+  try {
+    const response = await fetch('http://127.0.0.1:8000/ai-recommend', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        query: text
+      })
+    });
+
+    const data = await response.json();
+
+    console.log("API RESPONSE:", data); // 🔍 DEBUG
+
+    removeTyping(typingId);
+
+    // ✅ FIXED LINE
+    const reply = data.response || '⚠️ No response from server';
+
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+    addMessage('bot', reply);
+
+  } catch (e) {
+    console.error("ERROR:", e);
+
+    removeTyping(typingId);
+
+    addMessage('bot', '⚠️ Connection error. Make sure backend is running on port 8000.');
+  }
+}
+
+// async function sendChat() {
+//   const input = document.getElementById('chatInput');
+//   const text = input.value.trim();
+//   if (!text) return;
+//   input.value = '';
+//   addMessage('user', text);
+//   conversationHistory.push({role:'user',content:text});
+//   const typingId = addTyping();
+//   const schemesContext = SCHEMES.map(s => `- ${s.name} (${s.category}): ${s.desc} [Target: ${s.target}, Age: ${s.minAge}-${s.maxAge}, Gender: ${s.gender}]`).join('\n');
+//   const systemPrompt = `You are a helpful Indian Government Scheme Advisor. You help Indian citizens find the most relevant government schemes.\n\nAvailable schemes:\n${schemesContext}\n\nInstructions:\n- Based on user profile (age, gender, occupation, income, location), recommend 3-5 relevant schemes\n- For each scheme, briefly explain WHY it's relevant\n- Be warm and use simple English\n- Format recommendations clearly with scheme names in bold\n- Respond in 200-300 words max`;
+//   try {
+//     const response = await fetch('http://127.0.0.1:8000/ai-recommend', {
+//       method:'POST',
+//       headers: {
+//      'Content-Type': 'application/json'
+//   },
+//     body: JSON.stringify({
+//     query: text
+//       })
+//     })
+     
+//     const data = await response.json();
+//     removeTyping(typingId);
+//     const reply = data.content?.[0]?.text || 'Sorry, I could not process your request.';
+//     conversationHistory.push({role:'assistant',content:reply});
+//     addMessage('bot', reply);
+//   } catch(e) {
+//     removeTyping(typingId);
+//     addMessage('bot','Connection error. Please try again or browse the Schemes tab manually.');
+//   }
+// }
+
+function addMessage(role, text) {
+  const win = document.getElementById('chatWindow');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  div.innerHTML = `<div class="msg-avatar">${role==='user'?'U':'AI'}</div><div class="msg-bubble">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')}</div>`;
+  win.appendChild(div);
+  win.scrollTop = win.scrollHeight;
+}
+
+function addTyping() {
+  const win = document.getElementById('chatWindow');
+  const id = 'typing-' + Date.now();
+  const div = document.createElement('div');
+  div.className = 'msg bot'; div.id = id;
+  div.innerHTML = `<div class="msg-avatar">AI</div><div class="msg-bubble"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  win.appendChild(div); win.scrollTop = win.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) { const el = document.getElementById(id); if(el) el.remove(); }
+
+function initPopular() {
+  const popular = [SCHEMES[3], SCHEMES[4], SCHEMES[0], SCHEMES[16]];
+  document.getElementById('popularGrid').innerHTML = popular.map(s => {
+    const bdg = CATEGORY_BADGE[s.category] || CATEGORY_BADGE.default;
+    return `<div class="pop-card" onclick="openDetail(${SCHEMES.indexOf(s)}); showPage('schemes', document.querySelector('[data-page=schemes]'))">
+      <span class="pop-badge ${bdg}">${s.category}</span>
+      <div class="pop-title">${s.name}</div>
+      <div class="pop-desc">${s.desc.substring(0,90)}...</div>
+    </div>`;
+  }).join('');
+}
+
+function initFilters() {
+  const cats = [...new Set(SCHEMES.map(s=>s.category))].sort();
+  const targets = [...new Set(SCHEMES.map(s=>s.target))].sort();
+  const cf = document.getElementById('catFilter');
+  cats.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; cf.appendChild(o); });
+  const tf = document.getElementById('targetFilter');
+  targets.forEach(t => { const o=document.createElement('option'); o.value=t; o.textContent=t; tf.appendChild(o); });
+}
+
+initPopular(); initFilters(); renderSchemes(SCHEMES);
+document.getElementById('schemeCount').textContent = SCHEMES.length + ' scheme(s) found';
+document.querySelector('[data-page="schemes"]').addEventListener('click', () => {
+  if (currentFilter) { document.getElementById('catFilter').value = currentFilter; currentFilter=''; filterSchemes(); }
+  else if (currentHeroSearch) { document.getElementById('schemeSearch').value = currentHeroSearch; filterSchemes(); }
+});
+</script>
+</body>
+</html>
